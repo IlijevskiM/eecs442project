@@ -1,0 +1,12 @@
+data/
+*.npz
+*.npy
+*.mat
+*.zip
+*.pt
+*.pth
+*.safetensors
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+slurm-*.out
