@@ -1,0 +1,2 @@
+model,dataset,num_views,spacing,abs_rel,rmse,delta1,ms_per_frame,peak_mem_gb,n_images,date,commit
+DAv2-LARGE,nyu,1,1,0.0547,0.2768,0.9609,166.4,1.79,654,2026-11-21,0b280d8

@@ -1,0 +1,2 @@
+model,dataset,num_views,spacing,abs_rel,rmse,delta1,ms_per_frame,peak_mem_gb,n_images,date,commit
+DA3-LARGE-1.1,kitti,1,1,0.1207,4.1998,0.8746,94.7,1.84,697,2026-11-21,0b280d8
