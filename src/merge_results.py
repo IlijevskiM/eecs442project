@@ -1,0 +1,30 @@
+"""Combine every results/runs/*.csv into results/results.csv and print a table.
+
+Usage (from the repo root): python src/merge_results.py
+"""
+import csv
+import glob
+
+rows = []
+for path in sorted(glob.glob("results/runs/*.csv")):
+    with open(path, newline="") as f:
+        rows.extend(csv.DictReader(f))
+if not rows:
+    raise SystemExit("No files in results/runs/ yet.")
+
+fields = []
+for r in rows:
+    fields += [k for k in r if k not in fields]
+rows.sort(key=lambda r: (r["dataset"], r["model"], int(r["num_views"]), int(r["spacing"])))
+
+with open("results/results.csv", "w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=fields)
+    w.writeheader()
+    w.writerows(rows)
+
+show = ["dataset", "model", "num_views", "spacing", "abs_rel", "rmse", "delta1", "ms_per_frame"]
+widths = {c: max(len(c), *(len(str(r.get(c, ""))) for r in rows)) for c in show}
+print("  ".join(c.ljust(widths[c]) for c in show))
+for r in rows:
+    print("  ".join(str(r.get(c, "")).ljust(widths[c]) for c in show))
+print(f"\nWrote results/results.csv ({len(rows)} rows)")
