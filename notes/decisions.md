@@ -14,3 +14,5 @@
 ## NYU
 - Depth cap: 10 m (standard). Test set: 654 images.
 - GPU for all runs and timing: Tesla V100-PCIE-16GB
+- GPU for all runs and timing: Tesla V100-PCIE-16GB (Great Lakes gpu partition).
+- PyTorch 2.14.1+cu126 (newest build with V100 support). xformers removed: DA3 only uses it for the Giant model, which we don't use.
