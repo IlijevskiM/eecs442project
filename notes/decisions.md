@@ -13,3 +13,4 @@
 
 ## NYU
 - Depth cap: 10 m (standard). Test set: 654 images.
+- GPU for all runs and timing: Tesla V100-PCIE-16GB
