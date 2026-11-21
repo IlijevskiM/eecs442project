@@ -8,6 +8,7 @@ delta1 (each averaged over images).
 Usage (from the repo root, inside a Great Lakes GPU job):
   python src/eval_single.py --dataset nyu --model DA3-LARGE-1.1
   python src/eval_single.py --dataset kitti --model DA3-SMALL --limit 20   # quick test
+  python src/eval_single.py --dataset kitti --model DA3-LARGE-1.1 --res native   # DA3 at the image's own size
 
 Models: DA3-SMALL, DA3-BASE, DA3-LARGE-1.1 (Depth Anything 3), DAv2-LARGE (baseline)
 
@@ -78,13 +79,20 @@ def eval_mask(dataset, gt):
 class DA3:
     space = "depth"  # DA3 predicts (relative) depth
 
-    def __init__(self, name):
+    def __init__(self, name, res="504"):
         from depth_anything_3.api import DepthAnything3
 
         self.model = DepthAnything3.from_pretrained(f"depth-anything/{name}").to("cuda").eval()
+        self.res = res
 
     def __call__(self, imgs):
-        return np.asarray(self.model.inference(list(imgs)).depth, dtype=np.float32)  # (N, h, w)
+        imgs = list(imgs)
+        if self.res == "native":  # shortest side kept at the image's own height (rounded to a multiple of 14)
+            h = min(imgs[0].shape[:2])
+            kw = dict(process_res=int(round(h / 14)) * 14, process_res_method="lower_bound_resize")
+        else:  # DA3's default: longest side scaled to 504
+            kw = dict(process_res=int(self.res), process_res_method="upper_bound_resize")
+        return np.asarray(self.model.inference(imgs, **kw).depth, dtype=np.float32)  # (N, h, w)
 
 
 class DAv2:
@@ -106,8 +114,8 @@ class DAv2:
         return out.float().cpu().numpy()
 
 
-def load_model(name):
-    return DAv2() if name == "DAv2-LARGE" else DA3(name)
+def load_model(name, res="504"):
+    return DAv2() if name == "DAv2-LARGE" else DA3(name, res)
 
 
 # ----------------------------------------------------------------------------- scoring
@@ -175,9 +183,9 @@ def git_commit():
         return "unknown"
 
 
-def run(dataset, model_name, limit=None, predictor=None, n_examples=3, warmup=3):
+def run(dataset, model_name, limit=None, predictor=None, n_examples=3, warmup=3, res="504"):
     max_depth = MAX_DEPTH[dataset]
-    model = predictor or load_model(model_name)
+    model = predictor or load_model(model_name, res)
     samples = nyu_samples(limit) if dataset == "nyu" else kitti_samples(limit)
     try:
         import torch
@@ -188,6 +196,7 @@ def run(dataset, model_name, limit=None, predictor=None, n_examples=3, warmup=3)
     except ImportError:
         cuda = False
 
+    tag = model_name if res == "504" or not model_name.startswith("DA3") else f"{model_name}_res-{res}"
     os.makedirs("figures/examples", exist_ok=True)
     rows, times = [], []
     for k, (name, img, gt) in enumerate(samples):
@@ -206,7 +215,7 @@ def run(dataset, model_name, limit=None, predictor=None, n_examples=3, warmup=3)
         m = metrics(aligned[mask], gt[mask])
         rows.append({"image": name, **m, "n_pixels": int(mask.sum())})
         if k < n_examples:
-            save_example(f"figures/examples/{dataset}_{model_name}_{k}.png", img, aligned, gt, mask, max_depth)
+            save_example(f"figures/examples/{dataset}_{tag}_{k}.png", img, aligned, gt, mask, max_depth)
         if (k + 1) % 50 == 0:
             print(f"{k + 1} images done", flush=True)
 
@@ -220,6 +229,7 @@ def run(dataset, model_name, limit=None, predictor=None, n_examples=3, warmup=3)
         "delta1": round(float(np.mean([r["delta1"] for r in rows])), 4),
         "ms_per_frame": round(1000 * float(np.mean(times)), 1) if times else "",
         "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if cuda else "",
+        "res": res if model_name.startswith("DA3") else "518 (DAv2 default)",
         "n_images": len(rows),
         "date": datetime.date.today().isoformat(),
         "commit": git_commit(),
@@ -240,16 +250,18 @@ def main():
     ap.add_argument("--dataset", required=True, choices=["nyu", "kitti"])
     ap.add_argument("--model", required=True, choices=MODELS)
     ap.add_argument("--limit", type=int, default=None, help="only the first N images (quick test; no results row saved)")
+    ap.add_argument("--res", default="504", help="DA3 input size: 504 (DA3 default, longest side 504) or native (image's own height)")
     args = ap.parse_args()
 
-    summary, rows = run(args.dataset, args.model, args.limit)
+    summary, rows = run(args.dataset, args.model, args.limit, res=args.res)
+    tag = args.model if args.res == "504" or not args.model.startswith("DA3") else f"{args.model}_res-{args.res}"
     print("\n" + "  ".join(f"{k}={v}" for k, v in summary.items()))
-    write_csv(f"results/per_image/{args.dataset}_{args.model}.csv", rows)
+    write_csv(f"results/per_image/{args.dataset}_{tag}.csv", rows)
     if args.limit:
         print("Quick test (--limit): summary not saved to results/runs/.")
     else:
-        write_csv(f"results/runs/{args.dataset}_{args.model}_v1_s1.csv", [summary])
-        print(f"Saved results/runs/{args.dataset}_{args.model}_v1_s1.csv")
+        write_csv(f"results/runs/{args.dataset}_{tag}_v1_s1.csv", [summary])
+        print(f"Saved results/runs/{args.dataset}_{tag}_v1_s1.csv")
 
 
 if __name__ == "__main__":
