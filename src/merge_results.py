@@ -27,6 +27,9 @@ with open("results/results.csv", "w", newline="") as f:
     w.writerows(rows)
 
 show = ["dataset", "model", "res", "num_views", "spacing", "abs_rel", "rmse", "delta1", "ms_per_frame"]
+for extra in ("corrupt", "abs_rel_near", "abs_rel_far", "peak_mem_gb"):  # sweep-only columns, shown once they exist
+    if any(r.get(extra) for r in rows):
+        show.append(extra)
 widths = {c: max(len(c), *(len(str(r.get(c, ""))) for r in rows)) for c in show}
 print("  ".join(c.ljust(widths[c]) for c in show))
 for r in rows:
