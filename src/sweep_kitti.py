@@ -73,8 +73,17 @@ class DA3Sweep:
     space = "depth"
 
     def __init__(self, name, res):
+        import torch
         from depth_anything_3.api import DepthAnything3
 
+        if torch.cuda.get_device_capability()[0] < 8:
+            # Older GPUs like the V100 have no native bfloat16. DA3 picks bfloat16 whenever PyTorch reports
+            # support (newer PyTorch reports emulated support), and attention then falls back to a path that
+            # stores the full attention table (23 GB for 8 native-size KITTI views). Forcing float16 lets
+            # PyTorch use its memory-efficient attention instead; the math path is switched off so any
+            # remaining fallback fails loudly rather than running out of memory.
+            torch.cuda.is_bf16_supported = lambda *args, **kwargs: False
+            torch.backends.cuda.enable_math_sdp(False)
         self.model = DepthAnything3.from_pretrained(f"depth-anything/{name}").to("cuda").eval()
         self.res = res
 
@@ -116,8 +125,11 @@ def run(model_name, n, spacing, res="native", limit=None, corruption=None, predi
         try:
             pred = model(imgs)[0]
         except Exception as e:
-            if "out of memory" in str(e).lower():
+            msg = str(e).lower()
+            if "out of memory" in msg:
                 raise SystemExit(f"Out of GPU memory with {n} views at res={res}. Try fewer views or --res 504.")
+            if "no available kernel" in msg:
+                raise SystemExit(f"No memory-efficient attention kernel for this setting on this GPU:\n{e}")
             raise
         if cuda:
             torch.cuda.synchronize()
