@@ -1,0 +1,2 @@
+model,dataset,num_views,spacing,abs_rel,rmse,delta1,ms_per_frame,peak_mem_gb,res,n_images,date,commit
+DA3-LARGE-1.1,nyu,1,1,0.0629,0.2681,0.9446,264.7,2.34,native,654,2026-11-21,b03a829
