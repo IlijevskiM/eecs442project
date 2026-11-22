@@ -16,3 +16,5 @@
 - GPU for all runs and timing: Tesla V100-PCIE-16GB
 - GPU for all runs and timing: Tesla V100-PCIE-16GB (Great Lakes gpu partition).
 - PyTorch 2.14.1+cu126 (newest build with V100 support). xformers removed: DA3 only uses it for the Giant model, which we don't use.
+- 2026-11-22: DA3 at native input size (shortest side = image height: 378 px for KITTI, 476 for NYU) improved every DA3 result vs. the default (longest side 504, which shrinks KITTI to about 154 px tall). KITTI gains most (DA3-Small AbsRel 0.159 -> 0.126), at 2.4-4.5x the time. The views sweep uses native size.
+- 2026-11-22: Our single-view delta1 is 2-5 points below the DA3 paper's for both DA3 and DAv2, likely due to evaluation setup (raw LiDAR on all 697 KITTI frames vs. cleaned ground truth on 652 in many papers). The sweep compares DA3 with itself under one setup, so this offset doesn't affect its conclusions.
