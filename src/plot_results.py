@@ -163,22 +163,29 @@ def plot_damaged_frame(rows_clean):
     fig, ax = plt.subplots(figsize=(8, 5))
     conds = [("", "Clean", "#1baf7a", "o"), ("blur", "Blurred", "#eda100", "s"),
              ("dark", "Dark", "#e87ba4", "D"), ("jpeg", "Heavy JPEG", "#6250d6", "^")]
+    ends = []
     for key, label, color, marker in conds:
         pts = series(rows_clean, "DA3-LARGE-1.1", 5) if key == "" else sorted(
             [r for r in dmg if r["corrupt"] == key], key=lambda r: r["n"])
         if not pts:
             continue
         ax.plot([r["n"] for r in pts], [r["abs_rel"] for r in pts], color=color, lw=2, marker=marker, markersize=7)
-        ax.annotate(label, (pts[-1]["n"], pts[-1]["abs_rel"]), xytext=(10, 0), textcoords="offset points",
-                    va="center", fontsize=10, fontweight="bold", color=INK)
+        ends.append([pts[-1]["abs_rel"], label])
+    ends.sort()
+    gap = 0.0026  # minimum vertical distance between end labels, in AbsRel units
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
+    for y, label in ends:
+        ax.annotate(label, (8, y), xytext=(10, 0), textcoords="offset points", va="center",
+                    fontsize=10, fontweight="bold", color=INK)
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8])
     ax.set_xticklabels(["1", "2", "4", "8"])
     ax.set_xlim(0.85, 12)
     ax.set_xlabel("Frames DA3 sees (only the test frame is damaged)")
     ax.set_ylabel("AbsRel (lower is better)")
-    title(ax, "DA3-Large with a damaged test frame, as clean earlier frames are added",
-          "Spacing 5, 573 KITTI test frames. Edit this title to state the finding.")
+    title(ax, "Clean earlier frames repair blur and darkness, but not heavy JPEG",
+          "DA3-Large, spacing 5, 573 KITTI test frames; only the test frame is damaged.")
     fig.tight_layout()
     fig.savefig("figures/sweep_damaged_frame.png", dpi=200)
     plt.close(fig)

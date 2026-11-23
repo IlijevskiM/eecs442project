@@ -84,9 +84,14 @@ def comparisons(runs):
     out.append(("Large 1 frame -> Base 2 frames (spacing 5)", ("DA3-LARGE-1.1", 1, 1, ""), ("DA3-BASE", 2, 5, "")))
     out.append(("Large 1 frame -> Base 2 frames (spacing 1)", ("DA3-LARGE-1.1", 1, 1, ""), ("DA3-BASE", 2, 1, "")))
     out.append(("Large: 8 frames spacing 1 -> 4 frames spacing 5", ("DA3-LARGE-1.1", 8, 1, ""), ("DA3-LARGE-1.1", 4, 5, "")))
+    L = "DA3-LARGE-1.1"
     for c in ("blur", "dark", "jpeg"):  # stretch goal, if run
         for n in (2, 4, 8):
-            out.append((f"Large, {c} test frame: 1 -> {n} frames (spacing 5)", ("DA3-LARGE-1.1", 1, 5, c), ("DA3-LARGE-1.1", n, 5, c)))
+            out.append((f"Large, {c} test frame: 1 -> {n} frames (spacing 5)", (L, 1, 5, c), (L, n, 5, c)))
+        out.append((f"Large, {c} test frame: 2 -> 4 frames (spacing 5)", (L, 2, 5, c), (L, 4, 5, c)))
+        out.append((f"Large, {c} test frame: 4 -> 8 frames (spacing 5)", (L, 4, 5, c), (L, 8, 5, c)))
+        out.append((f"Large, {c} test frame: 2 -> 8 frames (spacing 5)", (L, 2, 5, c), (L, 8, 5, c)))
+        out.append((f"Large: clean 1 frame -> {c} test frame + 7 clean (spacing 5)", (L, 1, 1, ""), (L, 8, 5, c)))
     return [(label, a, b) for label, a, b in out if a in runs and b in runs]
 
 
