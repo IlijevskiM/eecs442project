@@ -1,0 +1,10 @@
+category,rank,image,drive,frame,setting_a,abs_rel_a,setting_b,abs_rel_b,change,figure
+clean_worse,0,kitti_427,2011_09_26/2011_09_26_drive_0096_sync,95,1 frame,0.061,"8 frames, spacing 5",0.1105,0.0495,figures/failures/clean_worse_0.png
+clean_worse,1,kitti_290,2011_09_26/2011_09_26_drive_0056_sync,55,1 frame,0.0696,"8 frames, spacing 5",0.1161,0.0464,figures/failures/clean_worse_1.png
+clean_worse,2,kitti_432,2011_09_26/2011_09_26_drive_0096_sync,190,1 frame,0.0987,"8 frames, spacing 5",0.1439,0.0452,figures/failures/clean_worse_2.png
+clean_better,0,kitti_197,2011_09_26/2011_09_26_drive_0036_sync,384,1 frame,0.2705,"8 frames, spacing 5",0.1059,-0.1646,figures/failures/clean_better_0.png
+clean_better,1,kitti_126,2011_09_26/2011_09_26_drive_0027_sync,35,1 frame,0.2332,"8 frames, spacing 5",0.0863,-0.1469,figures/failures/clean_better_1.png
+clean_better,2,kitti_387,2011_09_26/2011_09_26_drive_0086_sync,223,1 frame,0.2048,"8 frames, spacing 5",0.0702,-0.1346,figures/failures/clean_better_2.png
+jpeg_worse,0,kitti_095,2011_09_26/2011_09_26_drive_0020_sync,78,"2 frames, spacing 5 (jpeg test frame)",0.1472,"8 frames, spacing 5 (jpeg test frame)",0.466,0.3188,figures/failures/jpeg_worse_0.png
+jpeg_worse,1,kitti_512,2011_09_26/2011_09_26_drive_0117_sync,234,"2 frames, spacing 5 (jpeg test frame)",0.1819,"8 frames, spacing 5 (jpeg test frame)",0.4826,0.3006,figures/failures/jpeg_worse_1.png
+jpeg_worse,2,kitti_658,2011_10_03/2011_10_03_drive_0027_sync,1820,"2 frames, spacing 5 (jpeg test frame)",0.2831,"8 frames, spacing 5 (jpeg test frame)",0.5707,0.2876,figures/failures/jpeg_worse_2.png
