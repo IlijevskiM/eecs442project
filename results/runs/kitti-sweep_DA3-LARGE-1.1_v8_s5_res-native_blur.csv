@@ -1,0 +1,2 @@
+model,dataset,num_views,spacing,res,corrupt,abs_rel,rmse,delta1,abs_rel_near,abs_rel_far,ms_per_frame,peak_mem_gb,n_images,date,commit
+DA3-LARGE-1.1,kitti_sweep,8,5,native,blur,0.0954,3.6598,0.9141,0.0876,0.1234,1824.8,10.26,573,2026-11-22,4e18c88
