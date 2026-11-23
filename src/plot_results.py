@@ -6,6 +6,7 @@ Writes:
   figures/sweep_accuracy_vs_time.png   main plot: depth error vs. time per frame for every setting
   figures/sweep_error_vs_views.png     depth error vs. number of frames, per model and spacing
   figures/sweep_near_far.png           how much extra frames help nearer vs. farther points
+  figures/sweep_damaged_frame.png      stretch goal: DA3-Large with a damaged test frame (only if those runs exist)
 and prints the cheapest setting that matches single-view DA3-Large.
 """
 import csv
@@ -150,6 +151,40 @@ def plot_near_far(rows):
     plt.close(fig)
 
 
+def plot_damaged_frame(rows_clean):
+    """DA3-Large, spacing 5: error vs. frames with a clean vs. damaged test frame."""
+    with open("results/results.csv", newline="") as f:
+        dmg = [r for r in csv.DictReader(f) if r["dataset"] == "kitti_sweep" and r.get("corrupt")]
+    dmg = [r for r in dmg if r["model"] == "DA3-LARGE-1.1"]
+    if not dmg:
+        return False
+    for r in dmg:
+        r["n"], r["abs_rel"] = int(r["num_views"]), float(r["abs_rel"])
+    fig, ax = plt.subplots(figsize=(8, 5))
+    conds = [("", "Clean", "#1baf7a", "o"), ("blur", "Blurred", "#eda100", "s"),
+             ("dark", "Dark", "#e87ba4", "D"), ("jpeg", "Heavy JPEG", "#6250d6", "^")]
+    for key, label, color, marker in conds:
+        pts = series(rows_clean, "DA3-LARGE-1.1", 5) if key == "" else sorted(
+            [r for r in dmg if r["corrupt"] == key], key=lambda r: r["n"])
+        if not pts:
+            continue
+        ax.plot([r["n"] for r in pts], [r["abs_rel"] for r in pts], color=color, lw=2, marker=marker, markersize=7)
+        ax.annotate(label, (pts[-1]["n"], pts[-1]["abs_rel"]), xytext=(10, 0), textcoords="offset points",
+                    va="center", fontsize=10, fontweight="bold", color=INK)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 2, 4, 8])
+    ax.set_xticklabels(["1", "2", "4", "8"])
+    ax.set_xlim(0.85, 12)
+    ax.set_xlabel("Frames DA3 sees (only the test frame is damaged)")
+    ax.set_ylabel("AbsRel (lower is better)")
+    title(ax, "DA3-Large with a damaged test frame, as clean earlier frames are added",
+          "Spacing 5, 573 KITTI test frames. Edit this title to state the finding.")
+    fig.tight_layout()
+    fig.savefig("figures/sweep_damaged_frame.png", dpi=200)
+    plt.close(fig)
+    return True
+
+
 def cheapest_match(rows):
     ref = next(r for r in rows if r["model"] == "DA3-LARGE-1.1" and r["n"] == 1)
     ok = [r for r in rows if r["abs_rel"] <= ref["abs_rel"] and not (r["model"] == ref["model"] and r["n"] == 1)]
@@ -165,5 +200,7 @@ if __name__ == "__main__":
     plot_accuracy_vs_time(rows)
     plot_error_vs_views(rows)
     plot_near_far(rows)
+    damaged = plot_damaged_frame(rows)
     cheapest_match(rows)
-    print("Saved figures/sweep_accuracy_vs_time.png, figures/sweep_error_vs_views.png, figures/sweep_near_far.png")
+    print("Saved figures/sweep_accuracy_vs_time.png, figures/sweep_error_vs_views.png, figures/sweep_near_far.png"
+          + (", figures/sweep_damaged_frame.png" if damaged else ""))
