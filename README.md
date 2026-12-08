@@ -9,6 +9,6 @@ Final project: does giving Depth Anything 3 extra video frames improve its depth
 - `jobs/`: Great Lakes job files
 - `results/results.csv`: every run and its scores
 - `figures/`: plots and example depth maps
-- `notes/`: contributions, decisions, problems, presentation questions
+- `notes/`: decisions and problems
 
 Datasets are not stored in this repo.
