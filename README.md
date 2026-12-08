@@ -1,8 +1,9 @@
 # Depth Estimation with Depth Anything 3
+Team: Maciej Gabrys & Melanija Ilijevski
 
 Final project: does giving Depth Anything 3 extra video frames improve its depth estimate for a single frame, and what does it cost in speed?
 
-- `src/`: code
+- `src/`: code (written by Claude)
 - `jobs/`: Great Lakes job files
 - `results/results.csv`: every run and its scores
 - `figures/`: plots and example depth maps
